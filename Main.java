@@ -14,7 +14,7 @@ public class Main {
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                key[y][x] = (int) (Math.random() * 256); // Random value between 0 and 255
+                key[y][x] = (int) (Math.random() > 0.5 ? 1 : 0);
             }
         }
 
@@ -35,11 +35,16 @@ public class Main {
 
     public static BufferedImage bitsToImage(int[][] bits, int height, int width){
         BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_BINARY);
-
         
+        for (int y = 0; y < bits.length; y++) {
+            for (int x = 0; x < bits[0].length; x++) {
+                img.setRGB(x, y, bits[y][x] == 1 ? 0xFFFFFF : 0x000000);
+            }
+        }
 
         return img;
     }
+
     public static int[][] xorOperation(int[][] imgBits, int[][] key,int height,int width){
         int[][] encryptedBits = new int[height][width];
 
@@ -65,14 +70,46 @@ public class Main {
         int height = original.getHeight();
         int width = original.getWidth();
 
-        int[][] imgBits = imageToBits(original, height, width);
+        int[][] imageBits = imageToBits(original, height, width);
         int[][] key = generateKey(height, width);
 
-        int[][] encryptedBits = xorOperation(imgBits, key, height, width);
+        int[][] encryptedBits = xorOperation(imageBits, key, height, width);
+        BufferedImage encryptedImage = bitsToImage(encryptedBits, height, width);
+
+
+        File outputFile = new File("encrypted.jpg");
+        try {
+            ImageIO.write(encryptedImage, "jpg", outputFile);
+        } catch (IOException e) {
+            System.out.println("Error saving encrypted image: " + e.getMessage());
+        }
 
         return key;
     }
 
-    
+    public static void decrypt(int[][] key){
+        // Import Encrypted Image
+        BufferedImage encrypted;
+        try {
+            encrypted = ImageIO.read(new File("encrypted.jpg"));
+        } catch (IOException e) {
+            System.out.println("Error loading encrypted image: " + e.getMessage());
+            return;
+        }
 
+        int height = encrypted.getHeight();
+        int width = encrypted.getWidth();
+
+        int[][] encryptedBits = imageToBits(encrypted, height, width);
+        int[][] decryptedBits = xorOperation(encryptedBits, key, height, width);
+        BufferedImage decryptedImage = bitsToImage(decryptedBits, height, width);
+
+        File outputFile = new File("decrypted.png");
+        try {
+            ImageIO.write(decryptedImage, "jpg", outputFile);
+        } catch (IOException e) {
+            System.out.println("Error saving decrypted image: " + e.getMessage());
+        }
+        
+    }
 }
