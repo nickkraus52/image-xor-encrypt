@@ -58,7 +58,6 @@ public class Main {
     }
 
     public static int[][] encrypt(){
-        // Import Image
         BufferedImage original;
         try {
             original = ImageIO.read(new File("input.jpg"));
@@ -88,7 +87,6 @@ public class Main {
     }
 
     public static void decrypt(int[][] key){
-        // Import Encrypted Image
         BufferedImage encrypted;
         try {
             encrypted = ImageIO.read(new File("encrypted.jpg"));
