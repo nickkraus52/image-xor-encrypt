@@ -66,16 +66,27 @@ public class Main {
             return null;
         }
 
+        // Dimensions
         int height = original.getHeight();
         int width = original.getWidth();
 
+        // Image and Key Bit Arrays
         int[][] imageBits = imageToBits(original, height, width);
         int[][] key = generateKey(height, width);
 
+        // Key Image
+        BufferedImage keyImage = bitsToImage(key, height, width);
+        try {
+            ImageIO.write(keyImage, "png", new File("key.png"));
+        } catch (IOException e) {
+            System.out.println("Error saving key image: " + e.getMessage());
+        }
+
+        // Original Encrypted Image
         int[][] encryptedBits = xorOperation(imageBits, key, height, width);
         BufferedImage encryptedImage = bitsToImage(encryptedBits, height, width);
 
-
+        // Export Encrypted Image
         File outputFile = new File("encrypted.jpg");
         try {
             ImageIO.write(encryptedImage, "jpg", outputFile);
@@ -95,13 +106,16 @@ public class Main {
             return;
         }
 
+        // Dimensions
         int height = encrypted.getHeight();
         int width = encrypted.getWidth();
 
+        // Decrypt 
         int[][] encryptedBits = imageToBits(encrypted, height, width);
         int[][] decryptedBits = xorOperation(encryptedBits, key, height, width);
         BufferedImage decryptedImage = bitsToImage(decryptedBits, height, width);
 
+        // Export
         File outputFile = new File("decrypted.png");
         try {
             ImageIO.write(decryptedImage, "jpg", outputFile);
